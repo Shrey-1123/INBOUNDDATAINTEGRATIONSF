@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Status__c</fullName>
+    <label>Status</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>RECEIVED</fullName>
+                <default>false</default>
+                <label>RECEIVED</label>
+            </value>
+            <value>
+                <fullName>SKIPPED</fullName>
+                <default>false</default>
+                <label>SKIPPED</label>
+            </value>
+            <value>
+                <fullName>COMPLETED</fullName>
+                <default>false</default>
+                <label>COMPLETED</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
