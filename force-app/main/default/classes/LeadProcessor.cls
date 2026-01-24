@@ -1,3 +1,4 @@
+// DEPRECATED
 // BULK INSERT + DEDUPE 
 public with sharing class LeadProcessor {
     
@@ -11,12 +12,15 @@ public with sharing class LeadProcessor {
             incomingIds.add(leadDTO.SourceSystemId);
         }
 
+        System.debug('Incoming IDs Size    : '+incomingIds.size());
+        System.debug('Chunk Number    : '+req.chunkNumber);
         Map<String,Lead> existingLeadsMap = new Map<String,Lead>();
         if(req.chunkNumber>1){
             for(Lead l :[SELECT Id,Lead_Integration_Source_Id__c FROM Lead WHERE Lead_Integration_Source_Id__c IN:incomingIds]){
                 existingLeadsMap.put(l.Lead_Integration_Source_Id__c,l);
             }
         }
+        System.debug('Existing Leads Map Size    : '+existingLeadsMap.size());
 
         for(LeadStagingDTO d: req.leads){
             LeadResultDTO result = new LeadResultDTO();

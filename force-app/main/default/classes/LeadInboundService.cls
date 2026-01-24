@@ -1,4 +1,4 @@
-@RestResource(urlMapping='/LeadInboundService/*')
+@RestResource(urlMapping='/lead/bulk')
 global with sharing class LeadInboundService {
     
     @HttpPost
@@ -11,29 +11,37 @@ global with sharing class LeadInboundService {
             LeadBulkRequestDTO.class
         );
 
-        LeadBulkResponseDTO responseDto;
+        
 
         // Idempotency check
-        if([SELECT COUNT() FROM Lead_Inbound_Chunk__c WHERE Batch_Id__c = :input.batchId AND Chunk_Number__c = :input.chunkNumber]>0){
-            responseDto =  LeadAckUtil.buildSkippedAck(input);
-        }
-
-        insert new Lead_Inbound_Chunk__c(
+        // if([SELECT COUNT() FROM Lead_Inbound_Chunk__c WHERE Batch_Id__c = :input.batchId AND Chunk_Number__c = :input.chunkNumber]>0){
+        //     responseDto =  LeadAckUtil.buildSkippedAck(input);
+        // }
+        Lead_Inbound_Chunk__c chunkRecord = new Lead_Inbound_Chunk__c(
             Batch_Id__c = input.batchId,
             Chunk_Number__c = input.chunkNumber,
             Chunk_Status__c = 'RECEIVED'
             
         );
+        insert chunkRecord;
+        
+        System.enqueueJob(new LeadProcessorQueuable(input));
 
-        responseDto= LeadProcessor.processLeadChunk(input);
+        //responseDto= LeadProcessor.processLeadChunk(input);
 
-        update new Lead_Inbound_Chunk__c(
-            Batch_Id__c = input.batchId,
-            Chunk_Number__c = input.chunkNumber,
-            Chunk_Status__c = 'COMPLETED'
-        );
+        // update new Lead_Inbound_Chunk__c(
+        //     Id = chunkRecord.Id,
+        //     Batch_Id__c = input.batchId,
+        //     Chunk_Number__c = input.chunkNumber,
+        //     Chunk_Status__c = 'COMPLETED'
+        // );
+
+        LeadBulkResponseDTO responseDto = new LeadBulkResponseDTO();
+        responseDTO.batchId = input.batchId;
+        responseDTO.chunkNumber = input.chunkNumber;
+        responseDTO.chunkStatus = 'PROCESSING';
         
         res.statusCode = 200;
-        res.responseBody = Blob.valueOf(JSON.serialize(input));
+        res.responseBody = Blob.valueOf(JSON.serialize(responseDto));
     }
 }
